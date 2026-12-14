@@ -1,38 +1,30 @@
-"""Taste of Home: One Line, One Trick.
-
-Writes the one home recipe line to /output/entry.txt.
-"""
+"""Emit one small, lime-bright memory of home."""
 
 import os
 
-LINE = (
-    "Mom's chicken soup: simmer bones low until broth turns clear gold, "
-    "then a squeeze of lime before serving \u2014 skip it and it's just soup; "
-    "add it and you're twelve again, being called to the table."
-)
+LINE = "Mom's chicken soup: simmer bones low until broth turns clear gold, then a squeeze of lime before serving — skip it and it's just soup; add it and you're twelve again, being called to the table."
 MAX_CHARS = 200
-OUTPUT_PATH = "/output/entry.txt"
 
 
-def validate(line):
-    """Enforce the bounty gates: length, a single line, no edge whitespace."""
-    if not 1 <= len(line) <= MAX_CHARS:
-        raise ValueError(f"line is {len(line)} chars, must be 1..{MAX_CHARS}")
-    if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
-    if line != line.strip():
-        raise ValueError("line must not have leading/trailing whitespace")
+def check_entry(text: str) -> None:
+    """Guard the one-line promise before anything reaches disk."""
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"entry must hold 1..{MAX_CHARS} characters")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must stay on a single line")
+    if text != text.strip():
+        raise ValueError("entry must not carry edge whitespace")
 
 
-def main():
-    validate(LINE)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as fh:
-        fh.write(LINE)
-    with open(OUTPUT_PATH, "rb") as fh:
-        written = fh.read()
-    if written != LINE.encode("utf-8"):
-        raise ValueError("read-back mismatch: file on disk differs from LINE")
+def main() -> None:
+    check_entry(LINE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(LINE)
+    with open("/output/entry.txt", encoding="utf-8") as handle:
+        saved = handle.read()
+    if saved != LINE:
+        raise RuntimeError("saved entry drifted from LINE")
     print(LINE)
 
 
